@@ -86,32 +86,41 @@ detected runtime settings.
 
 ## Implementation architecture
 
-All logic resides in `research.py`. `Configuration`, `DatasetManager`, and
-`ImagePreprocessor` manage seed settings and local inputs. `FeatureExtractor`
-supplies the tracer descriptors. `PrivacyBenchmark`, `ModelTracer`, and
-`NumericalBenchmark` run the experiments. `EvaluationMetrics` and
-`ReportGenerator` handle metrics and artifacts, and `CommandLineInterface`
-provides the command entry points.
+- [Task 1 — Data Reconstruction and Privacy Evaluation](task1_data_reconstruction/README.md)
+  handles local image datasets, reconstruction, and paired-image metrics.
+- [Task 2 — Model Tracer](task2_model_tracer/README.md) handles image features,
+  training, outlier detection, and evaluation.
+- [Task 3 — Chimera](task3_chimera/README.md) handles GEMM, BLAS discovery, and
+  numerical and timing comparisons.
+- `common/` provides shared image, CLI, and report utilities. `tests/` includes
+  unit and integration coverage and the original CLI smoke scenarios.
+- `research.py` provides the original commands, the self-test, and report
+  aggregation.
 
-## Installation
+## Quick Start
 
-Use Python 3.12–3.14 on macOS or Linux. The experiments run on a CPU.
+Run these commands from the repository root with Python 3.12–3.14 on macOS or
+Linux. Once installed, the demos run offline on a CPU with seeded synthetic data.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python research.py self-test
+
+python -m task1_data_reconstruction.main demo --count 16 --size 64 --downscale 4 --seed 18
+python -m task2_model_tracer.main demo --count 12 --seed 18
+python -m task3_chimera.main demo --sizes 64 256 --repeats 5 --seed 18
 ```
+
+Each module defaults to its demo when invoked without arguments. Use `--help`
+for the command list and `demo --help` for demo options. The default output
+directories are `reports/privacy/`, `reports/tracer/`, and `reports/chimera/`.
 
 ## Command-line usage
 
-Run all three synthetic demonstrations and combine their JSON reports.
+Combine the three JSON reports using the compatibility entry point.
 
 ```bash
-python research.py privacy --count 16 --size 64 --downscale 4 --seed 18
-python research.py train-tracer --count 12 --seed 18
-python research.py chimera --sizes 64 256 --repeats 5 --seed 18
 python research.py report reports/privacy/privacy.json reports/tracer/tracer.json reports/chimera/chimera.json
 ```
 
@@ -124,9 +133,9 @@ and alpha is composited over black. Images are resized to the requested square
 size before scoring. Common image formats include JPEG, PNG, BMP, TIFF, and WebP.
 
 ```bash
-python research.py privacy --source data/public-images --output reports/public-privacy
-python research.py validate-npz reports/privacy/paired-images.npz
-python research.py evaluate privacy reports/privacy/paired-images.npz
+python -m task1_data_reconstruction.main reconstruct --source data/public-images --output reports/public-privacy
+python -m task1_data_reconstruction.main validate-npz reports/privacy/paired-images.npz
+python -m task1_data_reconstruction.main evaluate reports/privacy/paired-images.npz
 ```
 
 For tracer training, store images under class directories such as
@@ -136,9 +145,9 @@ Use a separate labeled dataset to evaluate a saved checkpoint and load
 checkpoints only from trusted sources.
 
 ```bash
-python research.py train-tracer --dataset data/tracer --output reports/local-tracer
-python research.py evaluate tracer reports/local-tracer/tracer.skops data/tracer-heldout
-python research.py predict-tracer reports/local-tracer/tracer.skops data/unlabeled
+python -m task2_model_tracer.main train --dataset data/tracer --output reports/local-tracer
+python -m task2_model_tracer.main evaluate reports/local-tracer/tracer.skops data/tracer-heldout
+python -m task2_model_tracer.main predict reports/local-tracer/tracer.skops data/unlabeled
 ```
 
 Chimera discovers optional system BLAS libraries when the platform loader can
@@ -146,6 +155,20 @@ find them. You can also pass paths to trusted local OpenBLAS and BLIS shared
 libraries with `--openblas-library` and `--blis-library`. Both require the
 32-bit integer CBLAS interface. For BLIS builds, enable CBLAS support. If an
 optional backend is absent, Chimera records it as unavailable and runs NumPy.
+
+## Tests
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -ra
+python -m ruff check .
+python -m ruff format --check .
+python research.py self-test
+```
+
+Set `CISPA_OPENBLAS_LIBRARY` and `CISPA_BLIS_LIBRARY` to the paths of compatible
+shared libraries to include the explicit two-library smoke check. The test
+reports a skip when either path is unset.
 
 ## Reproducibility and limitations
 
