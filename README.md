@@ -20,7 +20,7 @@ published research.
 | --- | --- | --- |
 | Matvii Krylov | Software Systems Development, SETU | Software Engineering, Programming |
 | Riyad Mehdiyev | Data Scientist & Product Owner | Data Science, Artificial Intelligence, Product Development |
-| butter_chicken | M.Sc. in Business Intelligence and Data Science | Machine Learning, AI Agents, LLMs, NLP, Data Visualization, Business Strategy |
+| Naomi Prandies  | M.Sc. in Business Intelligence and Data Science | Machine Learning, AI Agents, LLMs, NLP, Data Visualization, Business Strategy |
 
 - Matvii Krylov — [GitHub](https://github.com/Safrolomancer)
 - Riyad Mehdiyev — [LinkedIn](https://www.linkedin.com/in/riyad-mehdiyev)
