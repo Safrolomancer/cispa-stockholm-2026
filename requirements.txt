@@ -1,0 +1,7 @@
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+scikit-image==0.26.0
+scikit-learn==1.9.1
+skops==0.16.0
+threadpoolctl==3.8.0

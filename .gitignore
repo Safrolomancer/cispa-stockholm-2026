@@ -1,0 +1,47 @@
+# Python environments and caches
+.venv/
+venv/
+.env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Local credentials
+.env
+.env.*
+.netrc
+.npmrc
+.pypirc
+.aws/
+.ssh/
+credentials/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+
+# Local data, outputs and model artifacts
+data/
+dataset/
+datasets/
+weights/
+models/
+checkpoints/
+reports/
+outputs/
+*.npz
+*.npy
+*.skops
+*.joblib
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.csv
+*.json
+comparison.png
